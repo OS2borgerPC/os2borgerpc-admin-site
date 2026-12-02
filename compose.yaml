@@ -33,6 +33,13 @@ services:
             # Timezone/Language
             TIME_ZONE: Europe/Copenhagen
             LANGUAGE_CODE: da-dk
+            # Email / smtp settings
+            DEFAULT_FROM_EMAIL: 
+            SERVER_EMAIL:
+            EMAIL_HOST: 
+            EMAIL_PORT: 
+            EMAIL_USER: 
+            EMAIL_PASSWORD: ''
 
             INITIALIZE_DATABASE: True
 
