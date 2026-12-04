@@ -1,3 +1,8 @@
+Unreleased
+----------
+
+- Removed the version tag argument for fetching core scripts; the specified commit hash is now used directly.
+
 Version 7.1.0, September 15, 2026
 ----------------------------
 
