@@ -1,3 +1,8 @@
+Unreleased
+----------
+
+- Pinned the PostgreSQL image to version 17 to prevent incompatible version changes from breaking the project.
+
 Version 7.1.0, September 15, 2026
 ----------------------------
 
