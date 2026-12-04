@@ -1,3 +1,8 @@
+Unreleased
+----------------------------
+
+- Updated the core scripts to latest version.
+
 Version 7.1.0, September 15, 2026
 ----------------------------
 
