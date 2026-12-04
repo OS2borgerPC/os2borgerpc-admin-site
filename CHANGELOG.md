@@ -1,3 +1,8 @@
+Unreleased
+----------
+
+- Added configurable SMTP settings and fixed email sending by correcting the Django SMTP backend configuration.
+
 Version 7.1.0, September 15, 2026
 ----------------------------
 
