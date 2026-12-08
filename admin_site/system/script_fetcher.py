@@ -34,7 +34,7 @@ def fetch_scripts(repoUrl, commitHash):
             with open(md_file, 'r') as file:
                 file_content = file.read()
                 try:
-                    script = parse_md_to_script(file_content, clone_path)
+                    script = parse_md_to_script(file_content, clone_path, commitHash)
                 except Exception as e:
                     logger.warning("Skipping script file '" + str(md_file.relative_to(md_dir_path)) + "' because it's content is not formatted correctly:")
                     logger.warning(file_content)
@@ -61,6 +61,7 @@ class Script:
     version: str
     parent: str
     sourcePath: str
+    sourceFilename: str
     compatible_versions: Optional[str]
     compatible_images: List[str]
     description: str
@@ -71,7 +72,7 @@ class Script:
     uid: Optional[str]
     parameters: List[Parameter] = field(default_factory=list)
 
-def parse_md_to_script(content: str, clone_path: Path) -> Script:
+def parse_md_to_script(content: str, clone_path: Path, commitHash: str = None) -> Script:
     # Split YAML and Markdown content
     yamlBegin, yaml_string, markdown_string = content.split("---", 2)
     yaml_string = yaml_string.strip()
@@ -95,11 +96,19 @@ def parse_md_to_script(content: str, clone_path: Path) -> Script:
         for param in params
     ]
 
+    source = yaml_content.get('source')
+    source_filename = os.path.basename(source)
+    generated_uid = f"{commitHash}:{source_filename}" if commitHash else None
+
+    if generated_uid and len(generated_uid) > 255:
+        raise ValueError("Generated script UID exceeds 255 characters")
+
     return Script(
         title=yaml_content.get('title'),
         version=yaml_content.get('version'),
         parent=yaml_content.get('parent'),
-        sourcePath=str(clone_path / yaml_content.get('source')),
+        sourcePath=str(clone_path / source),
+        sourceFilename=source_filename,
         compatible_versions=yaml_content.get('compatible_versions'),
         compatible_images=yaml_content.get('compatible_images', []),
         description=markdown_string,
@@ -108,7 +117,7 @@ def parse_md_to_script(content: str, clone_path: Path) -> Script:
         parameters=parameters,
         hidden=yaml_content.get('hidden', False),
         security=yaml_content.get('security', False),
-        uid=yaml_content.get('uid', None),
+        uid=generated_uid,
     )
 
 def get_repo_name(repo_url):
