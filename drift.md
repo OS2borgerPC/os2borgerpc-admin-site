@@ -5,8 +5,6 @@
 
 Konfiguration sker via miljøvariabler (beskrevet nedenfor) og omfatter desuden specifikationer for driftskrav. En `compose.yaml`-fil leveres som reference til udvikling og konfiguration.
 
-**Bemærk:** `compose.yaml` er ikke opdateret til at understøtte de nye cron job-endpoints. Til produktion anbefales brug af de nye cron job endpoints.
-
 ---
 
 ## Oversigt over Miljøvariabler
@@ -26,6 +24,12 @@ Konfiguration sker via miljøvariabler (beskrevet nedenfor) og omfatter desuden 
 | `HTTPS_GUARANTEED`           | Aktiverer behandling af HTTP som HTTPS bag proxy                           | false           | Nej      |
 | `PC_IMAGE_RELEASES_URL`      | URL til download af BorgerPC ISO images                                    | Ingen           | Nej      |
 | `KIOSK_IMAGE_RELEASES_URL`   | URL til download af Kiosk ISO images                                       | Ingen           | Nej      |
+| `DEFAULT_FROM_EMAIL`         | Standard afsender email-adresse                                            | Ingen           | Nej      |
+| `SERVER_EMAIL`               | Server email-adresse                                                       | Ingen           | Nej      |
+| `EMAIL_HOST`                 | SMTP-server for e-mail                                                     | Ingen           | Nej      |
+| `EMAIL_PORT`                 | SMTP-port for e-mail                                                       | Ingen           | Nej      |
+| `EMAIL_USER`                 | Brugernavn til SMTP-server                                                 | Ingen           | Nej      |
+| `EMAIL_PASSWORD`             | Adgangskode til SMTP-server                                                | Ingen           | Nej      |
 
 ---
 
