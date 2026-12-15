@@ -187,7 +187,7 @@ ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL")
 EMAIL_HOST = os.environ.get("EMAIL_HOST")
 EMAIL_PORT = os.environ.get("EMAIL_PORT")
 SERVER_EMAIL = os.environ.get("SERVER_EMAIL")
-EMAIL_BACKEND = "os.environ.core.mail.backends.smtp.EmailBackend"
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST_USER = os.environ.get("EMAIL_USER")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_PASSWORD")
 
