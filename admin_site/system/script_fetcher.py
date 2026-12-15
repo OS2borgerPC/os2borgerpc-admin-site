@@ -15,14 +15,8 @@ def fetch_scripts(repoUrl, commitHash):
 
     # Clone the repository and check out the specific commit hash
     if not clone_path.exists():
-        subprocess.run(
-            ["git", "clone", "--filter=blob:none", repo_url, str(clone_path)],
-            check=True
-        )
-        subprocess.run(
-            ["git", "-C", str(clone_path), "checkout", commitHash],
-            check=True
-        )
+        subprocess.run(["git", "clone", "--filter=blob:none", repo_url, str(clone_path)], check=True)
+    subprocess.run(["git", "-C", str(clone_path), "checkout", commitHash], check=True)
 
     # Retrieve content of all markdown (.md) files, and convert them to Scripts
     scripts = []
