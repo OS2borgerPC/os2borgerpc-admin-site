@@ -1,5 +1,5 @@
-Unreleased
-----------
+Version 7.2.0, December 15, 2026
+----------------------------
 
 - Added configurable SMTP settings and fixed email sending by correcting the Django SMTP backend configuration.
 - Removed the version tag argument for fetching core scripts; the specified commit hash is now used directly.
