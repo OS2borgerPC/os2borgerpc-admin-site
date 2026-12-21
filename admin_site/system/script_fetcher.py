@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 from typing import List, Optional
 import logging
 
+from django.core.management.base import CommandError
+
 logger = logging.getLogger(__name__)
 
 def fetch_scripts(repoUrl, commitHash):
@@ -20,7 +22,12 @@ def fetch_scripts(repoUrl, commitHash):
 
     # Retrieve content of all markdown (.md) files, and convert them to Scripts
     scripts = []
-    md_dir_path = clone_path
+    md_dir_path = clone_path / "descriptions"
+    if not md_dir_path.is_dir():
+        raise CommandError(
+            "The core scripts repository has no descriptions directory; "
+            "only os2borgerpc-core-scripts 2.x is supported."
+        )
     for md_file in md_dir_path.glob("**/*.md"):
         if md_file.is_file():
             if md_file.name == "README.md":
