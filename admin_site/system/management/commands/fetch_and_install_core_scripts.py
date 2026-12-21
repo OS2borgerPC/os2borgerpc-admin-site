@@ -1,17 +1,38 @@
-import django
+from pathlib import Path
+
+from django.core.files import File
 from django.core.management.base import BaseCommand
+from django.db import transaction
+
 from system.models import Script, ScriptTag, Input
 from system.script_fetcher import fetch_scripts
+
+
+def executable_matches(db_script, source):
+    if not db_script.executable_code:
+        return False
+
+    with db_script.executable_code.open("rb") as current:
+        while True:
+            existing_chunk = current.read(64 * 1024)
+            source_chunk = source.read(64 * 1024)
+            if existing_chunk != source_chunk:
+                source.seek(0)
+                return False
+            if not existing_chunk:
+                source.seek(0)
+                return True
+
 
 class Command(BaseCommand):
 
     """
     Get core scripts from a (correctly formatted) git repo, and insert them in the database, so they can be accessed by site users.
-    For security and consistency reasons, the matching commit hash (SHA-256) for the tag must also be specified, as the tag can easily be updated to point to 
-    other (ill-intended) code. Using the hash, this is prevented.
+    The commit hash must be specified so the selected repository revision is
+    checked out directly.
 
     Example:
-        manage.py fetch_and_install_core_scripts --commitHash b3a791b52bc9937c6cb168c706ee003b0666fc93
+        manage.py fetch_and_install_core_scripts --commitHash 82b2a11a0ed3345934c6c18f1b6baf9c45fd6433
     """
 
     def add_arguments(self, parser):
@@ -23,36 +44,82 @@ class Command(BaseCommand):
         scripts = fetch_scripts(repo_url, options['commitHash'])
 
         for script in scripts:
-            versionedName = f'{script.title} (version: {script.version})'
+            if not script.uid:
+                self.stderr.write(f"Skipping {script.title}: missing UID.")
+                continue
+            self.install_script(script)
 
-            if script.uid and Script.objects.filter(uid=script.uid).exists():
-                Script.objects.filter(uid=script.uid).delete()
-
-            if not Script.objects.filter(name=versionedName).exists():
-                with open(script.sourcePath, 'rb') as file:
-                    # Get only the base file name
-                    db_script = Script.objects.create(
-                        name=versionedName,
-                        description=script.description,
-                        site=None, # None means global script
-                        executable_code=django.core.files.File(file),
-                        is_security_script=script.security,
-                        is_hidden=script.hidden,
-                        maintained_by_magenta=False,
-                        feature_permission=None,
-                        uid=script.uid
+    def install_script(self, script):
+        versioned_name = f'{script.title} (version: {script.version})'
+        new_file = None
+        storage = Script._meta.get_field("executable_code").storage
+        try:
+            with transaction.atomic():
+                db_script = (
+                    Script.objects.select_for_update().filter(uid=script.uid).first()
+                )
+                if db_script and db_script.site_id is not None:
+                    self.stderr.write(
+                        f"Skipping {script.uid}: UID belongs to a local script."
                     )
-                    tag, created = ScriptTag.objects.get_or_create(name=script.tag)
-                    db_script.tags.add(tag)
+                    return
 
-                    position = 0
-                    for parameter in script.parameters:
-                        Input.objects.create(
-                            script=db_script,
-                            name=parameter.name,
-                            value_type=parameter.type,
-                            default_value=parameter.default,
-                            position=position,
-                            mandatory=parameter.mandatory
+                if db_script is None:
+                    db_script = Script.objects.select_for_update().filter(
+                        site__isnull=True, uid__isnull=True, name=versioned_name
+                    ).first()
+
+                inputs = []
+                if db_script:
+                    inputs = list(
+                        db_script.inputs.select_for_update().order_by("position")
+                    )
+                    if len(inputs) != len(script.parameters) or any(
+                        inp.position != position or inp.value_type != parameter.type
+                        for position, (inp, parameter) in enumerate(
+                            zip(inputs, script.parameters)
                         )
-                        position += 1
+                    ):
+                        self.stderr.write(
+                            f"Skipping {script.uid}: incompatible parameters."
+                        )
+                        return
+                else:
+                    db_script = Script(site=None)
+
+                with open(script.sourcePath, "rb") as source:
+                    if not db_script.pk or not executable_matches(db_script, source):
+                        field = Script._meta.get_field("executable_code")
+                        filename = field.generate_filename(
+                            db_script, Path(script.sourcePath).name
+                        )
+                        new_file = storage.save(
+                            filename, File(source), max_length=field.max_length
+                        )
+                        db_script.executable_code = new_file
+
+                db_script.name = versioned_name
+                db_script.description = script.description
+                db_script.uid = script.uid
+                db_script.is_security_script = script.security
+                db_script.is_hidden = script.hidden
+                db_script.save()
+
+                tag, _ = ScriptTag.objects.get_or_create(name=script.tag)
+                db_script.tags.add(tag)
+
+                for position, parameter in enumerate(script.parameters):
+                    if inputs:
+                        inp = inputs[position]
+                    else:
+                        inp = Input(
+                            script=db_script, position=position, value_type=parameter.type
+                        )
+                    inp.name = parameter.name
+                    inp.default_value = parameter.default
+                    inp.mandatory = parameter.mandatory
+                    inp.save()
+        except Exception:
+            if new_file is not None:
+                storage.delete(new_file)
+            raise

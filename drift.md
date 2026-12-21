@@ -111,7 +111,9 @@ Scripts gemmes i Djangos mediamappe (`/media`). For at sikre persistens mellem g
 ### Globale Scripts
 Globale scripts downloades fra [OS2's core-script repository](https://github.com/OS2borgerPC/os2borgerpc-core-scripts) under opstart. Konfiguration sker med:
 
-- `CORE_SCRIPT_COMMIT_HASH`: Matchende commit-hash for versionen (f.eks. `5340bdc128e2de8c01def5dc50e8680399631f53`).
+- `CORE_SCRIPT_COMMIT_HASH`: Commit-hash for en version af core-scripts 2.x med en `descriptions`-mappe.
+
+Importen stopper, hvis `descriptions`-mappen mangler. Opdater derfor commit-hashen til en kompatibel version, inden admin-sitet med den nye importfunktion genstartes.
 
 #### Sådan Finder du Commit-Hash
 1. Gå til [commit-historik](https://github.com/OS2borgerPC/os2borgerpc-core-scripts/commits/main).
@@ -122,7 +124,7 @@ Globale scripts downloades fra [OS2's core-script repository](https://github.com
 1. Opdater `CORE_SCRIPT_COMMIT_HASH`.
 2. Genstart containeren.
 
-**Bemærk:** Eksisterende scripts fjernes ikke automatisk og skal ryddes manuelt via SQL eller `/admin`.
+Eksisterende globale scripts opdateres på stedet, når UID eller navn/version matcher, og parametrenes antal og typer er kompatible. Lokale scripts ændres ikke. Scripts uden UID og scripts med inkompatible parametre springes over. Scripts, der ikke længere findes i repositoryet, fjernes ikke automatisk.
 
 ---
 
