@@ -8,6 +8,7 @@ from system.models import Script, ScriptTag, Input
 from system.script_fetcher import fetch_scripts
 
 
+# Avoid uploading and deleting executable files on every import when unchanged.
 def executable_matches(db_script, source):
     if not db_script.executable_code:
         return False
