@@ -1,7 +1,8 @@
+import os
 from pathlib import Path
 
 from django.core.files import File
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from system.models import Script, ScriptTag, Input
@@ -29,20 +30,17 @@ class Command(BaseCommand):
 
     """
     Get core scripts from a (correctly formatted) git repo, and insert them in the database, so they can be accessed by site users.
-    The commit hash must be specified so the selected repository revision is
-    checked out directly.
-
-    Example:
-        manage.py fetch_and_install_core_scripts --commitHash 82b2a11a0ed3345934c6c18f1b6baf9c45fd6433
+    The selected commit is controlled by CORE_SCRIPT_COMMIT_HASH.
     """
 
-    def add_arguments(self, parser):
-        parser.add_argument("--commitHash", required=True)
-
     def handle(self, *args, **options):
+        commit_hash = os.environ.get("CORE_SCRIPT_COMMIT_HASH")
+        if not commit_hash:
+            raise CommandError("CORE_SCRIPT_COMMIT_HASH must be set.")
+
         repo_url = "https://github.com/OS2borgerPC/os2borgerpc-core-scripts.git"
         self.stdout.write(f"Fetching scripts from {repo_url} repository...")
-        scripts = fetch_scripts(repo_url, options['commitHash'])
+        scripts = fetch_scripts(repo_url, commit_hash)
 
         for script in scripts:
             if not script.uid:
