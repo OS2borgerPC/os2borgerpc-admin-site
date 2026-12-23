@@ -56,25 +56,32 @@ class Command(BaseCommand):
         storage = Script._meta.get_field("executable_code").storage
         try:
             with transaction.atomic():
+                # Lock an existing UID match while validating and applying its update.
                 db_script = (
                     Script.objects.select_for_update().filter(uid=script.uid).first()
                 )
+                # Never let a core script update overwrite a site-local script.
                 if db_script and db_script.site_id is not None:
                     self.stderr.write(
                         f"Skipping {script.uid}: UID belongs to a local script."
                     )
                     return
 
+                # Look for legacy row with UID NULL and a match on name/version.
                 if db_script is None:
                     db_script = Script.objects.select_for_update().filter(
                         site__isnull=True, uid__isnull=True, name=versioned_name
                     ).first()
 
                 inputs = []
+                # Compare the fetched parameters with the db script input rows. Check 
+                # for same count and that they remain positionally and type-wise compatible.
                 if db_script:
                     inputs = list(
                         db_script.inputs.select_for_update().order_by("position")
                     )
+                    # Different counts or types could change the meaning of
+                    # stored values.
                     if len(inputs) != len(script.parameters) or any(
                         inp.position != position or inp.value_type != parameter.type
                         for position, (inp, parameter) in enumerate(
@@ -86,9 +93,13 @@ class Command(BaseCommand):
                         )
                         return
                 else:
+                    # No UID or eligible name/version match exists; create a
+                    # global script.
                     db_script = Script(site=None)
 
                 with open(script.sourcePath, "rb") as source:
+                    # Avoid writing a duplicate executable when the stored
+                    # content is unchanged.
                     if not db_script.pk or not executable_matches(db_script, source):
                         field = Script._meta.get_field("executable_code")
                         filename = field.generate_filename(
@@ -110,6 +121,7 @@ class Command(BaseCommand):
                 db_script.tags.add(tag)
 
                 for position, parameter in enumerate(script.parameters):
+                    # Reuse compatible inputs; otherwise create inputs for a new script.
                     if inputs:
                         inp = inputs[position]
                     else:
@@ -121,6 +133,7 @@ class Command(BaseCommand):
                     inp.mandatory = parameter.mandatory
                     inp.save()
         except Exception:
+            # A database rollback cannot undo a storage write, so clean up its new file.
             if new_file is not None:
                 storage.delete(new_file)
             raise
