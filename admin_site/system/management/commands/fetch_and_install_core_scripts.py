@@ -33,10 +33,29 @@ class Command(BaseCommand):
     The selected commit is controlled by CORE_SCRIPT_COMMIT_HASH.
     """
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--commitHash",
+            default=None,
+            help="Deprecated: must match CORE_SCRIPT_COMMIT_HASH.",
+        )
+
     def handle(self, *args, **options):
         commit_hash = os.environ.get("CORE_SCRIPT_COMMIT_HASH")
         if not commit_hash:
             raise CommandError("CORE_SCRIPT_COMMIT_HASH must be set.")
+
+        requested_hash = options.get("commitHash")
+        if requested_hash is not None:
+            if requested_hash != commit_hash:
+                raise CommandError(
+                    "--commitHash must match CORE_SCRIPT_COMMIT_HASH."
+                )
+            self.stderr.write(
+                self.style.WARNING(
+                    "--commitHash is deprecated; use CORE_SCRIPT_COMMIT_HASH instead."
+                )
+            )
 
         repo_url = "https://github.com/OS2borgerPC/os2borgerpc-core-scripts.git"
         self.stdout.write(f"Fetching scripts from {repo_url} repository...")

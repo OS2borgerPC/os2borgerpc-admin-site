@@ -7,6 +7,7 @@ Unreleased
 - Adapted job-information popovers and clipboard handling for Bootstrap 5.3.
 - Updated Gunicorn, WhiteNoise, Requests, PyYAML, Markdown and python-dateutil.
 - Added XML-RPC contract tests and expanded API, storage and two-factor authentication tests.
+- Use `CORE_SCRIPT_COMMIT_HASH` as the source for core script imports. The legacy `--commitHash` option is deprecated and must match the configured value.
 
 Version 7.2.0, December 15, 2026
 ----------------------------
