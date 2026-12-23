@@ -1,3 +1,8 @@
+Unreleased
+----------
+
+- Use `CORE_SCRIPT_COMMIT_HASH` as the source for core script imports. The legacy `--commitHash` option is deprecated and must match the configured value.
+
 Version 7.2.0, December 15, 2026
 ----------------------------
 
