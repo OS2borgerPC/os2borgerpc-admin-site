@@ -6,12 +6,17 @@ Replace this with more appropriate tests for your application.
 """
 
 import os
+from unittest.mock import ANY, patch
 
 from django.conf import settings
-from django.test import TestCase
+from django.core.files.base import ContentFile
+from django.test import SimpleTestCase, TestCase
 
 from django.core.mail import EmailMessage
 from django.contrib.auth.models import User
+from google.auth.credentials import AnonymousCredentials
+from storages.backends.gcloud import GoogleCloudStorage
+
 from account.models import UserProfile
 
 print("FILE", os.path.dirname(__file__))
@@ -53,3 +58,37 @@ class SimpleTest(TestCase):
 
         self.assertEqual(len(email_list), 2)
         self.assertEqual(message.send(), 1)
+
+
+class GoogleCloudStorageTests(SimpleTestCase):
+    def test_save_and_public_url_with_google_client(self):
+        storage = GoogleCloudStorage(
+            project_id="test-project",
+            bucket_name="test-bucket",
+            credentials=AnonymousCredentials(),
+            querystring_auth=False,
+            file_overwrite=True,
+        )
+        content = ContentFile(b"test", name="report.txt")
+
+        with patch("google.cloud.storage.bucket.Bucket.get_blob", return_value=None):
+            with patch(
+                "google.cloud.storage.blob.Blob.upload_from_file", autospec=True
+            ) as upload:
+                self.assertEqual(
+                    storage.save("folder/report.txt", content), "folder/report.txt"
+                )
+
+        upload.assert_called_once_with(
+            ANY,
+            content,
+            rewind=True,
+            size=4,
+            predefined_acl=None,
+            content_type="text/plain",
+        )
+        self.assertEqual(upload.call_args.args[0].name, "folder/report.txt")
+        self.assertEqual(
+            storage.url("folder/report.txt"),
+            "https://storage.googleapis.com/test-bucket/folder/report.txt",
+        )

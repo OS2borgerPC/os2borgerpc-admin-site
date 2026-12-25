@@ -41,6 +41,9 @@ docker exec bpc_admin_site_django python manage.py test system.tests_rpc_contrac
 # Client-key-testene, som kalder Python-funktionerne direkte:
 docker exec bpc_admin_site_django python manage.py test system.tests_client_key_auth --verbosity=2
 
+# Google Cloud Storage-backendens integration med Google-klienten (uden netværk):
+docker exec bpc_admin_site_django python manage.py test system.tests.GoogleCloudStorageTests --verbosity=2
+
 # Én testklasse eller -metode:
 docker exec bpc_admin_site_django python manage.py test \
   system.tests_security.APIKeyDeleteScopingTests
