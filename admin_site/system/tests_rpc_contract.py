@@ -143,18 +143,20 @@ class XMLRPCContractTests(TestCase):
 
         self.assert_fault(
             "does not match any sites",
-            "register_new_computer_v2",
+            "register_new_computer",
             "00:00:00:00:00:09",
             "Bad site",
+            None,
             "missing-site",
             {},
             self.key,
         )
         self.assert_fault(
             "malformed client_key",
-            "register_new_computer_v2",
+            "register_new_computer",
             "00:00:00:00:00:10",
             "Bad key",
+            None,
             self.site.uid,
             {},
             "short",
@@ -163,18 +165,18 @@ class XMLRPCContractTests(TestCase):
     def test_registration_without_key_and_duplicate_bootstrap(self):
         """A duplicate registration stores a key only after the PC is activated."""
         mac = "00:00:00:00:00:20"
-        args = (mac, "Legacy PC", self.site.uid, {})
-        uid = self.call("register_new_computer_v2", *args)
+        args = (mac, "Existing PC", None, self.site.uid, {})
+        uid = self.call("register_new_computer", *args)
         pc = PC.objects.get(uid=uid)
         self.assertIsNone(pc.client_key_hash)
 
-        self.assert_fault("already registered", "register_new_computer_v2", *args, self.key)
+        self.assert_fault("already registered", "register_new_computer", *args, self.key)
         pc.refresh_from_db()
         self.assertIsNone(pc.client_key_hash)
 
         pc.is_activated = True
         pc.save(update_fields=["is_activated"])
-        self.assert_fault("already registered", "register_new_computer_v2", *args, self.key)
+        self.assert_fault("already registered", "register_new_computer", *args, self.key)
         pc.refresh_from_db()
         self.assertEqual(pc.client_key_hash, self.pc.client_key_hash)
 
