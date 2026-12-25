@@ -10,7 +10,8 @@ RUN npm ci \
  && npm run build
 CMD ["/bin/sh", "-c", "npm run watch-sass"]
 
-FROM python:3.8-slim AS os2borgerpc
+# Keep Debian 12 while upgrading Python; upgrade the OS separately.
+FROM python:3.12-slim-bookworm AS os2borgerpc
 
 LABEL org.opencontainers.image.title="OS2borgerPC" \
       org.opencontainers.image.vendor="Magenta ApS" \
