@@ -1,5 +1,10 @@
 # Kørsel af tests
 
+**Midlertidig begrænsning:** Med Python 3.12 kan Docker-imaget ikke bygges
+normalt, fordi `django-xmlrpc` bruger Python-funktioner, der er fjernet.
+XML-RPC-kompatibilitet håndteres i den separate A6-opgave. Kommandoerne
+herunder forudsætter et fungerende image og Django-miljø.
+
 ## Kort version
 
 ```bash
@@ -43,6 +48,11 @@ docker exec bpc_admin_site_django python manage.py test system.tests_client_key_
 
 # Google Cloud Storage-backendens integration med Google-klienten (uden netværk):
 docker exec bpc_admin_site_django python manage.py test system.tests.GoogleCloudStorageTests --verbosity=2
+
+# Storage-konfiguration samt to-faktor-login og -opsætning:
+docker exec bpc_admin_site_django python manage.py test \
+  system.tests.StorageConfigurationTests account.tests.TwoFactorLoginTests \
+  account.tests.TwoFactorSetupTests --verbosity=2
 
 # Én testklasse eller -metode:
 docker exec bpc_admin_site_django python manage.py test \

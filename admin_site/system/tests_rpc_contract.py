@@ -162,6 +162,31 @@ class XMLRPCContractTests(TestCase):
             "short",
         )
 
+    def test_registration_reuses_existing_configuration(self):
+        """Registration replaces stale entries in a reused configuration."""
+        mac = "00:00:00:00:00:21"
+        name = "Reused PC"
+        uid = hashlib.md5(mac.encode()).hexdigest()
+        config = Configuration.objects.create(name=f"{self.site.uid}_{name}_{uid}")
+        ConfigurationEntry.objects.create(
+            owner_configuration=config, key="stale", value="old"
+        )
+
+        result = self.call(
+            "register_new_computer",
+            mac,
+            name,
+            None,
+            self.site.uid,
+            {"hostname": "new"},
+            self.key,
+        )
+
+        self.assertEqual(result, uid)
+        self.assertEqual(PC.objects.get(uid=uid).configuration, config)
+        self.assertEqual(config.get("hostname"), "new")
+        self.assertFalse(config.entries.filter(key="stale").exists())
+
     def test_registration_without_key_and_duplicate_bootstrap(self):
         """A duplicate registration stores a key only after the PC is activated."""
         mac = "00:00:00:00:00:20"

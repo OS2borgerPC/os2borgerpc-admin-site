@@ -225,7 +225,7 @@ def register_new_computer_v2(mac, name, site, configuration, client_key=None):
     except Configuration.DoesNotExist:
         my_config = Configuration()
         my_config.name = config_name
-    finally:
+    else:
         # Delete pre-existing entries
         entries = ConfigurationEntry.objects.filter(owner_configuration=my_config)
         for e in entries:
