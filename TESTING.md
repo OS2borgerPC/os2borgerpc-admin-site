@@ -1,9 +1,10 @@
 # Kørsel af tests
 
-**Midlertidig begrænsning:** Med Python 3.12 kan Docker-imaget ikke bygges
-normalt, fordi `django-xmlrpc` bruger Python-funktioner, der er fjernet.
-XML-RPC-kompatibilitet håndteres i den separate A6-opgave. Kommandoerne
-herunder forudsætter et fungerende image og Django-miljø.
+Docker-imaget anvender en midlertidig patch af `django-xmlrpc==0.1.8` til
+Python 3.12. Patchen ligger i `docker/patches/django-xmlrpc-python312.patch`
+og tilpasses kun dets brug af fjernede Python-API'er. Fjern patchfilen,
+patch-trinnet i Dockerfile og systempakken `patch`, når `django-xmlrpc`
+udfases.
 
 ## Kort version
 

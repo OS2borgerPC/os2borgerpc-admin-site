@@ -40,8 +40,15 @@ COPY VERSION /code/VERSION
 
 # Install requirements.
 COPY admin_site/requirements.txt /code/admin_site/requirements.txt
+# TEMPORARY: remove this patch when django-xmlrpc is phased out.
+# It only adapts django-xmlrpc 0.1.8 to Python 3.12.
+COPY docker/patches/django-xmlrpc-python312.patch /tmp/django-xmlrpc-python312.patch
 RUN pip3 install --no-cache-dir --upgrade pip setuptools wheel \
- && pip3 install --no-cache-dir -r  admin_site/requirements.txt
+ && pip3 install --no-cache-dir -r admin_site/requirements.txt \
+ && patch --batch --fuzz=0 --forward -p1 \
+      -d /usr/local/lib/python3.12/site-packages \
+      < /tmp/django-xmlrpc-python312.patch \
+ && rm /tmp/django-xmlrpc-python312.patch
 
 # Install supercronic
 ENV SUPERCRONIC_URL=https://github.com/aptible/supercronic/releases/download/v0.2.46/supercronic-linux-amd64 \

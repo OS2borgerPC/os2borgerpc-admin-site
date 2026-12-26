@@ -1,0 +1,20 @@
+diff --git a/django_xmlrpc/dispatcher.py b/django_xmlrpc/dispatcher.py
+--- a/django_xmlrpc/dispatcher.py
++++ b/django_xmlrpc/dispatcher.py
+@@ -37,5 +37,5 @@
+ """
+-from inspect import getargspec
++from inspect import getfullargspec as getargspec
+ 
+ try:
+     from xmlrpc.server import SimpleXMLRPCDispatcher
+diff --git a/django_xmlrpc/registry.py b/django_xmlrpc/registry.py
+--- a/django_xmlrpc/registry.py
++++ b/django_xmlrpc/registry.py
+@@ -37,5 +37,5 @@
+ """
+-from collections import Callable
++from collections.abc import Callable
+ from logging import getLogger
+ 
+ from django.apps import apps

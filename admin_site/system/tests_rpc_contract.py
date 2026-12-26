@@ -26,6 +26,7 @@ import xmlrpc.client
 from datetime import datetime, time
 from unittest.mock import patch
 
+from django.conf import settings
 from django.core.files.base import ContentFile
 from django.test import Client, TestCase, override_settings
 
@@ -108,6 +109,14 @@ class XMLRPCContractTests(TestCase):
         with self.assertRaises(xmlrpc.client.Fault) as error:
             self.call(method, *args)
         self.assertIn(message, error.exception.faultString)
+
+    def test_http_get_lists_registered_methods(self):
+        """The service method listing includes every configured XML-RPC method."""
+        response = self.client.get("/admin-xml/")
+        self.assertEqual(response.status_code, 200)
+        for _, method_name in settings.XMLRPC_METHODS:
+            with self.subTest(method_name=method_name):
+                self.assertContains(response, method_name)
 
     def make_script(self, name="script", code=b"echo hello"):
         script = Script.objects.create(name=name, description="", site=self.site)
