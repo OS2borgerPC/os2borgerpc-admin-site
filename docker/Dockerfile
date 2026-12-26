@@ -1,7 +1,7 @@
 # Copyright (C) 2021 Magenta ApS, http://magenta.dk.
 # Contact: info@magenta.dk.
 
-FROM node:16 as frontend
+FROM node:24 as frontend
 
 WORKDIR /code/nodejs
 
