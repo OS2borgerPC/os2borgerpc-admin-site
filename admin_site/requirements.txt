@@ -3,7 +3,7 @@ crispy-bootstrap5==2026.9
 django-crispy-forms==2.7
 django-extensions==4.1
 django-markdownx==4.0.11
-django-ninja==0.22.2
+django-ninja==1.8.0
 django-otp==1.8.1
 django-storages==1.14.6
 django-two-factor-auth[phonenumberslite]==1.18.1
@@ -18,6 +18,7 @@ googleapis-common-protos==1.70.0 # If using Google Cloud
 gunicorn==22.0.0
 psycopg-binary==3.2.13           # Used in the example docker-compose.yml
 psycopg==3.2.13                  # Used in the example docker-compose.yml
+pydantic==2.14.4
 python-dateutil==2.8.2           # Required by django-xmlrpc
 requests==2.32.4
 whitenoise==6.6.0                # If you don't have a web server in front to serve static files

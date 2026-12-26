@@ -2,7 +2,7 @@ from datetime import date, datetime, timedelta
 from typing import List
 from django.db.models import Q
 
-from ninja import Router
+from ninja import Router, Status
 from ninja.pagination import paginate
 from ninja.errors import ValidationError
 
@@ -133,16 +133,16 @@ def list_events(
     url_name="configuration",
     description="Fetch data on a specific Computer Configuration, from a CONFIGURATION_ID which can be found via the Computer endpoints. The configurations contain extended info about a PC, such as hostname, IP etc.",
 )
-def get_pc_configuration(request, configuration_id):
+def get_pc_configuration(request, configuration_id: int):
     site = get_site_from_request(request)
     config = Configuration.objects.filter(id=configuration_id).first()
     if config:
         pc = config.pc_set.first()
     if config and pc and pc.site == site:
         conf = ConfigurationEntry.objects.filter(owner_configuration=configuration_id)
-        return 200, conf
+        return Status(200, conf)
     else:
-        return 204, None
+        return Status(204, None)
 
 
 # Logins per day for all PCs (part of the Configuration)
@@ -174,9 +174,9 @@ def get_pcs_logins_per_day(
             pc_names_with_logins.append({"pc_name": pc.name, "logins_per_day": logins})
 
     if pc_names_with_logins:
-        return 200, pc_names_with_logins
+        return Status(200, pc_names_with_logins)
     else:
-        return 204, None
+        return Status(204, None)
 
 
 # Logins per day for a single PC
@@ -188,7 +188,7 @@ def get_pcs_logins_per_day(
 )
 def get_pc_logins_per_day(
     request,
-    pc_id,
+    pc_id: int,
     from_date: date = date(1970, 1, 1),
     to_date: date = date.today(),
 ):
@@ -204,11 +204,11 @@ def get_pc_logins_per_day(
             validate_sensible_dates(from_date, to_date)
             logins = filter_logins(logins, from_date, to_date)
 
-        return 200, {"pc_name": pc.name, "logins_per_day": logins}
+        return Status(200, {"pc_name": pc.name, "logins_per_day": logins})
     elif pc:
-        return 200, {"pc_name": pc.name, "logins_per_day": ""}
+        return Status(200, {"pc_name": pc.name, "logins_per_day": ""})
     else:
-        return 204, None
+        return Status(204, None)
         # OR:
         # return 204, (None, None)
 

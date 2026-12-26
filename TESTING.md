@@ -43,6 +43,9 @@ docker exec bpc_admin_site_django python manage.py test system.tests_security --
 # XML-RPC-kontrakttestene over HTTP (eksterne integrationer mockes):
 docker exec bpc_admin_site_django python manage.py test system.tests_rpc_contract --verbosity=2
 
+# Administrations-API'ets seks endpoints og deres HTTP-svar:
+docker exec bpc_admin_site_django python manage.py test system.tests_api --verbosity=2
+
 # Client-key-testene, som kalder Python-funktionerne direkte:
 docker exec bpc_admin_site_django python manage.py test system.tests_client_key_auth --verbosity=2
 
