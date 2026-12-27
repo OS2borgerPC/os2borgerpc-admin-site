@@ -22,7 +22,7 @@ Add or edit styles in the files contained here.
 If you add a new `.scss` file, be sure to import it into [custom.scss](./src/custom.scss)
 
 Be sure to look into [_variables.scss](./src/_variables.scss). The SASS variables in this file are used to tweak Bootstrap variables in a standardized way.
-We highly encourage you to start any attempt at customization by just tweaking the variables. [Read more about default variables in the Bootstrap docs.](https://getbootstrap.com/docs/5.0/customize/sass/#variable-defaults)
+We highly encourage you to start any attempt at customization by just tweaking the variables. [Read more about default variables in the Bootstrap docs.](https://getbootstrap.com/docs/5.3/customize/sass/#variable-defaults)
 
 ## Step 2: Build CSS
 
