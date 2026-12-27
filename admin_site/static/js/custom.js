@@ -284,13 +284,14 @@ var BibOS
 
       // JOBINFOBUTTON
       $(rootElem).find('.jobinfobutton').on('show.bs.popover', function(e) {
+        if ($(this).data('job-info-updating')) {
+          return
+        }
+
         // hide all popovers before a new popover is shown.
         popoverTriggerList.map(function (popoverTriggerEl) {
           $(popoverTriggerEl).popover('hide')
         })
-      })
-
-      $(rootElem).find('.jobinfobutton').on('shown.bs.popover', function(e) {
         t.showJobInfo(this)
       })
     },
@@ -322,24 +323,31 @@ var BibOS
       } else {
         return false
       }
-      $.ajax({
+      var request = $.ajax({
         'type': 'GET',
         'url': url,
         'success': function(data) {
-          // set content from backend data and redraw popover.
-          triggerElem.attr("data-bs-content", data)
-          popover.setContent()
+          var tip = document.getElementById(triggerElem.attr('aria-describedby'))
+          if (triggerElem.data('job-info-request') !== request || !tip || !tip.classList.contains('show')) {
+            return
+          }
 
-          const parser = new DOMParser();
-          const dataHTML = parser.parseFromString(data, 'text/html');
+          // setContent re-shows the popover and fires show.bs.popover.
+          triggerElem.data('job-info-updating', true)
+          try {
+            popover.setContent({'.popover-body': data})
+          } finally {
+            triggerElem.removeData('job-info-updating')
+          }
 
-          const jobLog = dataHTML.getElementById("job-log").innerText
-
-          addEventListenerForClipBoardButton(jobLog)
+          tip = document.getElementById(triggerElem.attr('aria-describedby'))
+          addEventListenerForClipBoardButton(tip)
         },
-        'error': function() {
+        'error': function(xhr, status, error) {
+          console.error('Failed to load job information:', status, error)
         }
       })
+      triggerElem.data('job-info-request', request)
       return false
     },
   })
@@ -401,12 +409,16 @@ function getCookie(name) {
 }
 
 /* Currently only used by the job log copy button */
-function addEventListenerForClipBoardButton(log) {
-  let btn = document.getElementById("clipboard-button")
+function addEventListenerForClipBoardButton(popover) {
+  const btn = popover.querySelector("#clipboard-button")
+  const log = popover.querySelector("#job-log")
+  if (!btn || !log) {
+    return
+  }
 
   btn.addEventListener('click', () => {
 
-    navigator.clipboard.writeText(log)
+    navigator.clipboard.writeText(log.textContent)
 
     btn.getElementsByClassName("copy-btn-text-orig")[0].classList.add('d-none')
     btn.lastElementChild.classList.remove('d-none')
