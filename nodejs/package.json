@@ -17,7 +17,7 @@
   "dependencies": {
     "bootstrap": "~5.3.0",
     "bootstrap-table": "^1.19.1",
-    "jquery": "^3.5.1",
+    "jquery": "3.8.0",
     "qrcodejs": "1.0.0",
     "sass": "^1.35.1"
   }
