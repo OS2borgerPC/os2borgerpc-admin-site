@@ -20,7 +20,7 @@ psycopg-binary==3.2.13           # Used in the example docker-compose.yml
 psycopg==3.2.13                  # Used in the example docker-compose.yml
 pydantic==2.14.4
 python-dateutil==2.8.2           # Required by django-xmlrpc
-requests==2.32.4
+requests==2.34.2
 whitenoise==6.12.0               # If you don't have a web server in front to serve static files
 PyYAML==6.0.2
 markdown==3.7
