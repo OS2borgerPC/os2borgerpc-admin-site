@@ -1,3 +1,13 @@
+Unreleased
+----------
+
+- Upgraded the application runtime to Python 3.12 and Django 5.2, including related backend and Google Cloud dependencies.
+- Updated the administration API to Django Ninja 1 and Pydantic 2, and adapted the XML-RPC integration for Python 3.12.
+- Updated the frontend build to Node.js 24 and upgraded Bootstrap, Bootstrap Table, jQuery and Sass.
+- Adapted job-information popovers and clipboard handling for Bootstrap 5.3.
+- Updated Gunicorn, WhiteNoise, Requests, PyYAML, Markdown and python-dateutil.
+- Added XML-RPC contract tests and expanded API, storage and two-factor authentication tests.
+
 Version 7.2.0, December 15, 2026
 ----------------------------
 
