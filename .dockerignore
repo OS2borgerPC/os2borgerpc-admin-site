@@ -3,6 +3,10 @@ doc/
 .dockerignore
 Dockerfile
 
+# Use the stylesheet built in the frontend stage, not a local watcher output.
+admin_site/static/css/bootstrap.css
+admin_site/static/css/bootstrap.css.map
+
 # Environments
 .env
 .venv

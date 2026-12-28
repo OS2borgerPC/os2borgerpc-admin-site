@@ -10,10 +10,13 @@ First off, you'll need to install the NodeJS dependencies to build Bootstrap.
 **You need only do this once.**
 From [nodejs/](./) directory, install dependencies.
 (Assuming you have [NodeJS](https://nodejs.org/en/) and [npm](https://www.npmjs.com/) installed.)
+Use Node.js 24, as in the Docker frontend image; Sass 1.109.0 requires Node.js 20.19.0 or newer.
 ```
 $ npm install
 ```
 This also installs the Bootstrap base styles, which you'll customize.
+Sass currently reports deprecation warnings for `@import` and global functions used by
+the stylesheets and Bootstrap. These warnings do not prevent the build.
 
 ## Step 1: Edit SCSS
 
