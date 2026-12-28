@@ -118,5 +118,5 @@ USER 1000
 EXPOSE 9999
 EXPOSE 8080
 ENTRYPOINT ["/code/docker/docker-entrypoint.sh"]
-CMD bash -c "gunicorn --bind 0.0.0.0:8080 os2borgerpc_admin.jobsWsgi & \
-             gunicorn --config /code/docker/gunicorn-settings.py os2borgerpc_admin.wsgi"
+CMD bash -c "gunicorn --no-control-socket --bind 0.0.0.0:8080 os2borgerpc_admin.jobsWsgi & \
+             gunicorn --no-control-socket --config /code/docker/gunicorn-settings.py os2borgerpc_admin.wsgi"

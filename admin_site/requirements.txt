@@ -15,7 +15,7 @@ google-cloud-storage==2.19.0      # If using Google Cloud
 google-crc32c==1.9.0             # If using Google Cloud
 google-resumable-media==2.7.2    # If using Google Cloud
 googleapis-common-protos==1.70.0 # If using Google Cloud
-gunicorn==22.0.0
+gunicorn==27.0.1
 psycopg-binary==3.2.13           # Used in the example docker-compose.yml
 psycopg==3.2.13                  # Used in the example docker-compose.yml
 pydantic==2.14.4

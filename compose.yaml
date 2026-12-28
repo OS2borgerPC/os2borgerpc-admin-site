@@ -69,13 +69,13 @@ services:
         command:
             sh -c "python manage.py initialize_database &&
                    python manage.py compilemessages &&
-                   gunicorn --reload --workers 1 --max-requests 1
+                   gunicorn --no-control-socket --reload --workers 1 --max-requests 1
                    --reload-extra-file /code/admin_site/locale/da/LC_MESSAGES/django.mo
                    --reload-extra-file /code/admin_site/locale/da/LC_MESSAGES/djangojs.mo
                    --reload-extra-file /code/admin_site/locale/sv/LC_MESSAGES/django.mo
                    --reload-extra-file /code/admin_site/locale/sv/LC_MESSAGES/djangojs.mo
                    --timeout 0 --config /code/docker/gunicorn-settings.py os2borgerpc_admin.wsgi &
-                   gunicorn --bind 0.0.0.0:8080 os2borgerpc_admin.jobsWsgi"
+                   gunicorn --no-control-socket --bind 0.0.0.0:8080 os2borgerpc_admin.jobsWsgi"
         volumes:
             - .:/code/
             - scripts:/media
