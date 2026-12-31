@@ -78,7 +78,7 @@ services:
                    gunicorn --no-control-socket --bind 0.0.0.0:8080 os2borgerpc_admin.jobsWsgi"
         volumes:
             - .:/code/
-            - scripts:/media
+            - scripts-restored:/media
             # Use below to add test data (PC's, scripts, etc) to the admin-site. If using this,
             # disable creation of the admin/super user in the docker-entrypoint.sh file, otherwise an error at startup can occur.
             # - ./dev-environment/system_fixtures:/code/admin_site/system/fixtures/
@@ -106,7 +106,7 @@ services:
         depends_on:
             - os2borgerpc-admin
     db:
-        image: postgres:17
+        image: postgres:18
         restart: always
         environment:
             # NOTE: These values are only used in the local development
@@ -115,8 +115,10 @@ services:
             POSTGRES_USER: bpc
             POSTGRES_PASSWORD: bpc
         volumes:
-            - postgres-data:/var/lib/postgresql/data
+            - postgres18-data:/var/lib/postgresql
         container_name: bpc_admin_site_db
 volumes:
     postgres-data:
+    postgres18-data:
     scripts:
+    scripts-restored:
